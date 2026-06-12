@@ -1,0 +1,84 @@
+policy_id: first-pilot-v1
+mode: sensitive-path
+default_decision: allow
+rules:
+- name: policy-self-modification
+  paths:
+  - tulki-policy.yml
+  - .github/actions/**
+  - .tulki/verify.pem
+  - .tulki/**/verify.pem
+  - verify.pem
+  decision: block
+  reason: Tul-KI enforcement configuration changed
+- name: docs-only
+  paths:
+  - README.md
+  - docs/**
+  decision: allow
+  reason: Documentation-only changes stay low ceremony
+- name: tests-only
+  paths:
+  - tests/**
+  - test/**
+  decision: allow
+  reason: Test-only changes stay low ceremony
+- name: workflow-change
+  paths:
+  - .github/workflows/**
+  decision: approval_required
+  approvers:
+  - platform-security
+  reason: CI and release workflow changes alter the accepting system
+- name: production-config-change
+  paths:
+  - infra/**
+  - deploy/**
+  - terraform/**
+  - helm/**
+  - k8s/**
+  - config/**
+  decision: approval_required
+  approvers:
+  - platform-security
+  reason: Production configuration or deployment path changed
+- name: auth-or-permission-change
+  paths:
+  - auth/**
+  - identity/**
+  - iam/**
+  - permissions/**
+  decision: approval_required
+  approvers:
+  - security
+  reason: Authentication, identity, or permission path changed
+- name: billing-or-refund-change
+  paths:
+  - billing/**
+  - payments/**
+  - refunds/**
+  - stripe/**
+  decision: approval_required
+  approvers:
+  - engineering-manager
+  reason: Billing, payment, or refund path changed
+- name: customer-data-change
+  paths:
+  - customer-data/**
+  - customers/**
+  - data/**
+  - exports/**
+  - privacy/**
+  decision: approval_required
+  approvers:
+  - security
+  reason: Customer data or export path changed
+- name: secret-like-file
+  paths:
+  - .env
+  - '**/.env'
+  - '**/*secret*'
+  - '**/*credential*'
+  - '**/*private-key*'
+  decision: block
+  reason: Secret-like files should not be changed by the normal agent approval path
